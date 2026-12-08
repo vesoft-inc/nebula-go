@@ -293,7 +293,6 @@ type ElapsedTime struct {
 	OptimizeTimeUs    int64                  `protobuf:"varint,3,opt,name=optimize_time_us,json=optimizeTimeUs,proto3" json:"optimize_time_us,omitempty"`
 	SerializeTimeUs   int64                  `protobuf:"varint,4,opt,name=serialize_time_us,json=serializeTimeUs,proto3" json:"serialize_time_us,omitempty"`
 	ParseTimeUs       int64                  `protobuf:"varint,5,opt,name=parse_time_us,json=parseTimeUs,proto3" json:"parse_time_us,omitempty"`
-	ExecutionTimeUs   int64                  `protobuf:"varint,6,opt,name=execution_time_us,json=executionTimeUs,proto3" json:"execution_time_us,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -359,13 +358,6 @@ func (x *ElapsedTime) GetSerializeTimeUs() int64 {
 func (x *ElapsedTime) GetParseTimeUs() int64 {
 	if x != nil {
 		return x.ParseTimeUs
-	}
-	return 0
-}
-
-func (x *ElapsedTime) GetExecutionTimeUs() int64 {
-	if x != nil {
-		return x.ExecutionTimeUs
 	}
 	return 0
 }
@@ -885,14 +877,13 @@ const file_nebula_graph_proto_rawDesc = "" +
 	"\abatches\x18\r \x01(\x03R\abatches\x12 \n" +
 	"\vconcurrency\x18\x0e \x01(\x03R\vconcurrency\x12(\n" +
 	"\x10other_stats_json\x18\x0f \x01(\fR\x0eotherStatsJson\x128\n" +
-	"\bchildren\x18\x10 \x03(\v2\x1c.nebula.proto.graph.PlanInfoR\bchildren\"\x88\x02\n" +
+	"\bchildren\x18\x10 \x03(\v2\x1c.nebula.proto.graph.PlanInfoR\bchildren\"\xdc\x01\n" +
 	"\vElapsedTime\x12/\n" +
 	"\x14total_server_time_us\x18\x01 \x01(\x03R\x11totalServerTimeUs\x12\"\n" +
 	"\rbuild_time_us\x18\x02 \x01(\x03R\vbuildTimeUs\x12(\n" +
 	"\x10optimize_time_us\x18\x03 \x01(\x03R\x0eoptimizeTimeUs\x12*\n" +
 	"\x11serialize_time_us\x18\x04 \x01(\x03R\x0fserializeTimeUs\x12\"\n" +
-	"\rparse_time_us\x18\x05 \x01(\x03R\vparseTimeUs\x12*\n" +
-	"\x11execution_time_us\x18\x06 \x01(\x03R\x0fexecutionTimeUs\"\xae\x02\n" +
+	"\rparse_time_us\x18\x05 \x01(\x03R\vparseTimeUs\"\xae\x02\n" +
 	"\aSummary\x12B\n" +
 	"\felapsed_time\x18\x01 \x01(\v2\x1f.nebula.proto.graph.ElapsedTimeR\velapsedTime\x12!\n" +
 	"\fexplain_type\x18\x02 \x01(\fR\vexplainType\x129\n" +
