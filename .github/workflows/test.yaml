@@ -14,13 +14,8 @@ concurrency:
 
 jobs:
   go-client:
-    runs-on:
-      - self-hosted
-      - linux
-      - x64
-      - large
-    env:
-      GOPROXY: ${{ vars.GOPROXY }}
+    runs-on: ubuntu-24.04
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
