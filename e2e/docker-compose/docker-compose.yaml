@@ -1,7 +1,6 @@
 services:
   metad:
     image: ${IMAGE_GROUP}/nebula-metad-dev:${IMAGE_VERSION}
-    container_name: metad
     pull_policy: missing
     environment:
       TZ: ${TZ:-UTC}
@@ -15,9 +14,9 @@ services:
     # host port:container port
     # Change the host port if it is already in use.
     ports:
-      - "9559:9559"
+      - "9537:9559"
       - "9779:9779"
-      - "9669:9669"
+      - "9527:9669"
       - "19669:19669"
     volumes:
       - ./data/meta:/data/meta
@@ -30,7 +29,6 @@ services:
 
   storaged:
     image: ${IMAGE_GROUP}/nebula-storaged-dev:${IMAGE_VERSION}
-    container_name: storaged
     pull_policy: missing
     network_mode: service:metad
     command:
@@ -50,7 +48,6 @@ services:
 
   graphd:
     image: ${IMAGE_GROUP}/nebula-graphd-dev:${IMAGE_VERSION}
-    container_name: graphd
     pull_policy: missing
     network_mode: service:metad
     command:
@@ -70,7 +67,6 @@ services:
 
   ngctl:
     image: ${IMAGE_GROUP}/ngctl:5.3.1
-    container_name: ngctl
     pull_policy: missing
     environment:
       TZ: UTC
@@ -148,7 +144,6 @@ services:
 
   ngql:
     image: ${IMAGE_GROUP}/ngql:5.3.1
-    container_name: ngql
     pull_policy: missing
     entrypoint: ["/bin/sh", "-c"]
     command: ["exec tail -f /dev/null"]

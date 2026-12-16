@@ -1,7 +1,6 @@
 services:
   metad:
     image: ${IMAGE_GROUP}/nebula-metad-dev:${IMAGE_VERSION}
-    container_name: metad
     pull_policy: missing
     environment:
       TZ: ${TZ:-UTC}
@@ -12,13 +11,12 @@ services:
       - --data_path=/data/meta
       - --host=graph-cluster
       - --redirect_stdout=false
-    # host port:container port
-    # Change the host port if it is already in use.
+    # Keep the E2E endpoint fixed and let Docker allocate host ports for the other endpoints.
     ports:
-      - "9559:9559"
-      - "9779:9779"
-      - "9669:9669"
-      - "19669:19669"
+      - "9528:9669"
+      - "9559"
+      - "9779"
+      - "19669"
     volumes:
       - ./data/meta:/data/meta
       - ./logs/meta:/usr/local/nebula/logs
@@ -30,7 +28,6 @@ services:
 
   storaged:
     image: ${IMAGE_GROUP}/nebula-storaged-dev:${IMAGE_VERSION}
-    container_name: storaged
     pull_policy: missing
     network_mode: service:metad
     command:
@@ -50,7 +47,6 @@ services:
 
   graphd:
     image: ${IMAGE_GROUP}/nebula-graphd-dev:${IMAGE_VERSION}
-    container_name: graphd
     pull_policy: missing
     network_mode: service:metad
     command:
@@ -75,7 +71,6 @@ services:
 
   ngctl:
     image: ${IMAGE_GROUP}/ngctl:5.3.1
-    container_name: ngctl
     pull_policy: missing
     environment:
       TZ: UTC
@@ -153,7 +148,6 @@ services:
 
   ngql:
     image: ${IMAGE_GROUP}/ngql:5.3.1
-    container_name: ngql
     pull_policy: missing
     entrypoint: ["/bin/sh", "-c"]
     command: ["exec tail -f /dev/null"]
@@ -168,7 +162,7 @@ services:
     image: ${IMAGE_GROUP}/nebula-studio:5.3.2
     init: true
     ports:
-      - "7001:7001"
+      - "7002:7001"
     environment:
       STUDIO_GRAPHD_DEFAULT_HOST: graph-cluster
       STUDIO_GRAPHD_DEFAULT_PORT: "9669"
