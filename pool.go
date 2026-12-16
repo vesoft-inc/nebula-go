@@ -256,10 +256,7 @@ func (dp *driverPool) getClient(timeout context.Context) (types.Client, error) {
 		dp.mu.Unlock()
 		select {
 		case <-timeout.Done():
-			dp.mu.Lock()
-			close(req)
-			delete(dp.requestConnChan, index)
-			dp.mu.Unlock()
+			dp.cancelConnRequest(index, req)
 			return nil, internal_error.ErrInternal("cannot get the valid connection")
 		case conn := <-req:
 			dc = conn
@@ -270,6 +267,19 @@ func (dp *driverPool) getClient(timeout context.Context) (types.Client, error) {
 		dp.mu.Unlock()
 	}
 	return dc, nil
+}
+
+func (dp *driverPool) cancelConnRequest(index uint64, req <-chan types.Client) {
+	dp.mu.Lock()
+	defer dp.mu.Unlock()
+	delete(dp.requestConnChan, index)
+
+	// A connection can be handed off before the timed-out waiter acquires dp.mu.
+	select {
+	case dc := <-req:
+		_ = dp.putConnLocked(dc)
+	default:
+	}
 }
 
 func (dp *driverPool) GetClient() (types.Client, error) {

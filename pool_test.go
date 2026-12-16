@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/vesoft-inc/nebula-go/v5/pkg/types"
 	"golang.org/x/sync/errgroup"
 )
@@ -357,6 +358,33 @@ func TestPoolMaxWait(t *testing.T) {
 	_, err = p.GetClient()
 	assert.True(t, err != nil)
 	assert.Equal(t, "[99009]: Internal error, cannot get the valid connection", err.Error())
+}
+
+func TestPoolReclaimsConnectionOnTimeout(t *testing.T) {
+	p, err := NewNebulaPool("127.0.0.1:9669", "", "",
+		withPoolConnector(&dummyConnector{}), WithPoolMaxOpenConns(1), WithPoolMaxWait(time.Second))
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = p.Close() })
+	pool := p.(*driverPool)
+	conn, err := pool.GetClient()
+	require.NoError(t, err)
+
+	req := make(chan types.Client, 1)
+	pool.mu.Lock()
+	pool.requestCount++
+	index := pool.requestCount
+	pool.requestConnChan[index] = req
+	pool.mu.Unlock()
+
+	// Return the connection after the waiter selects the timeout case but before it removes its request.
+	require.NoError(t, pool.PutClient(conn))
+	require.Len(t, req, 1)
+	pool.cancelConnRequest(index, req)
+
+	reused, err := pool.GetClient()
+	require.NoError(t, err)
+	require.Same(t, conn, reused)
+	require.NoError(t, pool.PutClient(reused))
 }
 
 func TestPoolMaxLifeTime(t *testing.T) {
