@@ -288,6 +288,9 @@ func (dp *driverPool) GetClient() (types.Client, error) {
 	defer cancel()
 	for {
 		if timeout.Err() != nil {
+			if lastErr == nil {
+				lastErr = fmt.Errorf("timeout exceeded")
+			}
 			return nil, internal_error.ErrInternal("cannot get the valid connection, err:" + lastErr.Error())
 		}
 		dc, err := dp.getClient(timeout)
