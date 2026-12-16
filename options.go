@@ -294,7 +294,18 @@ func WithPoolAuthInfo(authInfo map[string]string) PoolOptionsFn {
 	}
 }
 
-func WithGRPCMsgSize(sendSize int, recvSize int) PoolOptionsFn {
+// WithClientGRPCMsgSize sets the client's per-message gRPC send and receive limits in bytes.
+// A non-positive value uses the driver's default for that direction.
+func WithClientGRPCMsgSize(sendSize, recvSize int) ClientOptionsFn {
+	return func(ops *driverConn) {
+		ops.cfg.grpcSendMsgSize = sendSize
+		ops.cfg.grpcRecvMsgSize = recvSize
+	}
+}
+
+// WithPoolGRPCMsgSize sets the per-message gRPC send and receive limits in bytes for each pooled connection.
+// A non-positive value uses the driver's default for that direction.
+func WithPoolGRPCMsgSize(sendSize, recvSize int) PoolOptionsFn {
 	return func(ops *driverPool) {
 		ops.connCfg.grpcSendMsgSize = sendSize
 		ops.connCfg.grpcRecvMsgSize = recvSize

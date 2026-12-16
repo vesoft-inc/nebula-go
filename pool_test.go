@@ -190,6 +190,23 @@ func TestPool(t *testing.T) {
 	pool.mu.Unlock()
 }
 
+func TestPoolGRPCMsgSize(t *testing.T) {
+	const sendSize, recvSize = 256, 128
+	connector := &connectorWithFunc{
+		fn: func(_ string, cfg *connConfig) (types.Client, error) {
+			assert.Equal(t, sendSize, cfg.grpcSendMsgSize)
+			assert.Equal(t, recvSize, cfg.grpcRecvMsgSize)
+			return &dummyConn{}, nil
+		},
+	}
+	pool, err := NewNebulaPool("127.0.0.1:9669", "", "",
+		WithPoolGRPCMsgSize(sendSize, recvSize), withPoolConnector(connector))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = pool.Close() })
+}
+
 func TestPoolPut(t *testing.T) {
 	testcases := []struct {
 		isClosed bool

@@ -100,6 +100,7 @@ func (dp *driverPool) openNewConn(address string) (types.Client, error) {
 		WithClientLogger(dp.log),
 		withClientConnector(dp.connector),
 		WithClientAuthInfo(dp.connCfg.authInfo),
+		WithClientGRPCMsgSize(dp.connCfg.grpcSendMsgSize, dp.connCfg.grpcRecvMsgSize),
 	)
 	if dp.connCfg.enableTLS {
 		options = append(options, WithClientTLS(dp.connCfg.ca, dp.connCfg.cert, dp.connCfg.key, dp.connCfg.insecureSkipVerify))
