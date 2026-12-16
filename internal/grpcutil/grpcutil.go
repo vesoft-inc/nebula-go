@@ -3,9 +3,9 @@
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
 // You may obtain a copy of the License at
-// 
-//     http://www.apache.org/licenses/LICENSE-2.0
-// 
+//
+//	http://www.apache.org/licenses/LICENSE-2.0
+//
 // Unless required by applicable law or agreed to in writing, software
 // distributed under the License is distributed on an "AS IS" BASIS,
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -30,21 +30,31 @@ import (
 
 var defaultMsgSize = math.MaxInt64
 
-func NewGrpcClient(address string, timeout time.Duration, tlsCfg *tls.Config) (*grpc.ClientConn, error) {
+func NewGrpcClient(address string, timeout time.Duration, tlsCfg *tls.Config, sendMsgSize, recvMsgSize int) (*grpc.ClientConn, error) {
 	var (
 		err      error
 		grpcConn *grpc.ClientConn
 		cred     grpc.DialOption
+		sendSize int
+		recvSize int
 	)
-
+	sendSize = defaultMsgSize
+	recvSize = defaultMsgSize
 	if tlsCfg != nil {
 		cred = grpc.WithTransportCredentials(credentials.NewTLS(tlsCfg))
 	} else {
 		cred = grpc.WithInsecure()
 	}
 	duration := time.Duration(timeout)
+	if sendMsgSize > 0 {
+		sendSize = sendMsgSize
+	}
+	if recvMsgSize > 0 {
+		recvSize = recvMsgSize
+	}
+
 	grpcConn, err = grpc.NewClient(address, cred, grpc.WithBlock(), grpc.WithTimeout(duration),
-		grpc.WithDefaultCallOptions(grpc.MaxCallSendMsgSize(defaultMsgSize), grpc.MaxCallRecvMsgSize(defaultMsgSize)))
+		grpc.WithDefaultCallOptions(grpc.MaxCallSendMsgSize(sendSize), grpc.MaxCallRecvMsgSize(recvSize)))
 	if err != nil {
 		return nil, internal_error.ErrConnCannotOpen(address, err.Error())
 	}

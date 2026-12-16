@@ -293,3 +293,10 @@ func WithPoolAuthInfo(authInfo map[string]string) PoolOptionsFn {
 		ops.connCfg.authInfo = authInfo
 	}
 }
+
+func WithGRPCMsgSize(sendSize int, recvSize int) PoolOptionsFn {
+	return func(ops *driverPool) {
+		ops.connCfg.grpcSendMsgSize = sendSize
+		ops.connCfg.grpcRecvMsgSize = recvSize
+	}
+}
