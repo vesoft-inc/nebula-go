@@ -44,6 +44,8 @@ type (
 		insecureSkipVerify bool
 		authInfo           map[string]string
 		tlsConfig          *tls.Config
+		grpcSendMsgSize    int
+		grpcRecvMsgSize    int
 	}
 	// driverConn is a client wrapper
 	driverConn struct {

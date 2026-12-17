@@ -20,13 +20,13 @@ test:
 	go list ./... |grep -v example|grep -v e2e|grep -v generated_code| xargs go test  -v -race -timeout 30s  --covermode=atomic  --coverprofile coverage.out
 
 e2e-up:
-	cd e2e/docker-compose && docker-compose pull && docker-compose up -d
-	cd e2e/docker-compose-ssl && docker-compose pull && docker-compose up -d
+	cd e2e/docker-compose && docker compose pull && docker compose up -d
+	cd e2e/docker-compose-ssl && docker compose pull && docker compose up -d
 	cd e2e/import && go run main.go
 
 e2e-down:
-	cd e2e/docker-compose && docker-compose down
-	cd e2e/docker-compose-ssl && docker-compose down
+	cd e2e/docker-compose && docker compose down
+	cd e2e/docker-compose-ssl && docker compose down
 
 e2e:
 	 go test -v -race  --covermode=atomic  --coverprofile ./e2e.out  ./e2e/... --cover -coverpkg=./...

@@ -100,6 +100,7 @@ func (dp *driverPool) openNewConn(address string) (types.Client, error) {
 		WithClientLogger(dp.log),
 		withClientConnector(dp.connector),
 		WithClientAuthInfo(dp.connCfg.authInfo),
+		WithClientGRPCMsgSize(dp.connCfg.grpcSendMsgSize, dp.connCfg.grpcRecvMsgSize),
 	)
 	if dp.connCfg.enableTLS {
 		options = append(options, WithClientTLS(dp.connCfg.ca, dp.connCfg.cert, dp.connCfg.key, dp.connCfg.insecureSkipVerify))
@@ -255,10 +256,7 @@ func (dp *driverPool) getClient(timeout context.Context) (types.Client, error) {
 		dp.mu.Unlock()
 		select {
 		case <-timeout.Done():
-			dp.mu.Lock()
-			close(req)
-			delete(dp.requestConnChan, index)
-			dp.mu.Unlock()
+			dp.cancelConnRequest(index, req)
 			return nil, internal_error.ErrInternal("cannot get the valid connection")
 		case conn := <-req:
 			dc = conn
@@ -271,12 +269,28 @@ func (dp *driverPool) getClient(timeout context.Context) (types.Client, error) {
 	return dc, nil
 }
 
+func (dp *driverPool) cancelConnRequest(index uint64, req <-chan types.Client) {
+	dp.mu.Lock()
+	defer dp.mu.Unlock()
+	delete(dp.requestConnChan, index)
+
+	// A connection can be handed off before the timed-out waiter acquires dp.mu.
+	select {
+	case dc := <-req:
+		_ = dp.putConnLocked(dc)
+	default:
+	}
+}
+
 func (dp *driverPool) GetClient() (types.Client, error) {
 	var lastErr error
 	timeout, cancel := context.WithTimeout(context.Background(), dp.maxWait)
 	defer cancel()
 	for {
 		if timeout.Err() != nil {
+			if lastErr == nil {
+				lastErr = fmt.Errorf("timeout exceeded")
+			}
 			return nil, internal_error.ErrInternal("cannot get the valid connection, err:" + lastErr.Error())
 		}
 		dc, err := dp.getClient(timeout)

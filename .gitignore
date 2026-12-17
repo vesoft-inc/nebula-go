@@ -8,3 +8,6 @@ coverage.out
 **/logs
 *.out
 .DS_Store
+
+e2e/**/data
+e2e/**/logs

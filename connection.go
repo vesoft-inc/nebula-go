@@ -76,7 +76,7 @@ func (c *graphConnector) connect(address string, cfg *connConfig) (types.Client,
 		}
 	}
 
-	if err := cn.open(address, cfg.connectTimeout, cfg.tlsConfig); err != nil {
+	if err := cn.open(address, cfg.connectTimeout, cfg.tlsConfig, cfg.grpcSendMsgSize, cfg.grpcRecvMsgSize); err != nil {
 		return nil, err
 	}
 	if err := cn.authenticate(ctx, cfg.username, cfg.password, cfg.authInfo); err != nil {
@@ -87,8 +87,8 @@ func (c *graphConnector) connect(address string, cfg *connConfig) (types.Client,
 	return cn, nil
 }
 
-func (cn *connection) open(address string, timeout time.Duration, tlsCfg *tls.Config) error {
-	grpcConn, err := grpcutil.NewGrpcClient(address, timeout, tlsCfg)
+func (cn *connection) open(address string, timeout time.Duration, tlsCfg *tls.Config, grpcSendMsgSize, grpcRecvMsgSize int) error {
+	grpcConn, err := grpcutil.NewGrpcClient(address, timeout, tlsCfg, grpcSendMsgSize, grpcRecvMsgSize)
 	if err != nil {
 		return err
 	}
